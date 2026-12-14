@@ -277,6 +277,23 @@ footer small{font-size:.72rem;letter-spacing:.06em;color:#6f6b60}
 }
 @media(max-width:760px){.btns .btn{flex:1 1 230px}.hero .btns .btn{flex:0 1 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}.js [data-r]{opacity:1;transform:none;filter:none}.pic img{opacity:1;filter:none;scale:1}}
+
+.fld{display:grid;gap:8px;color:var(--soft);font-size:.9rem;letter-spacing:0;position:relative}
+.sg{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:6px;max-height:240px;overflow:auto;background:#0f1833;border:1px solid rgba(255,255,255,.18);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.5);-webkit-overflow-scrolling:touch}
+.sg[hidden],#whPick[hidden],.npn[hidden]{display:none}
+.sgi,.whi{display:block;width:100%;text-align:left;padding:13px 16px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:var(--tx);font:400 .95rem/1.35 Onest,sans-serif;cursor:pointer}
+.sgi:last-child,.whi:last-child{border-bottom:0}
+.whi small{display:block;color:var(--mut);margin-top:2px;font-size:.8rem}
+.whi.on{background:rgba(143,169,255,.16)}
+.sgn{padding:13px 16px;color:var(--mut);font-size:.9rem}
+#whPick{display:grid;gap:10px;margin-top:2px}
+#whPick .ch2{display:flex;gap:8px;flex-wrap:wrap}
+#whPick .ch2 button{padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;color:var(--soft);font:500 .85rem Onest,sans-serif}
+#whPick .ch2 button.on{background:var(--foil);color:#10131c;border-color:transparent}
+.whl{max-height:260px;overflow:auto;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.02);-webkit-overflow-scrolling:touch}
+#fNp[readonly]{cursor:pointer}
+.npn{color:#ffd37a;font-size:.85rem;margin:0}
+.form #whQ{padding:12px 16px}
 </style>
 </head>
 <body data-p="home">
@@ -327,10 +344,10 @@ footer small{font-size:.72rem;letter-spacing:.06em;color:#6f6b60}
   <h1 class="ph" data-r>Постійний клієнт</h1>
   <p class="note" style="margin:0 0 22px;max-width:52ch" data-r>Збережіть дані один раз: вони підставлятимуться в кожне замовлення. Дані зберігаються лише в цьому браузері, на вашому пристрої.</p>
   <div class="form" data-r style="--rd:80ms">
-    <label>Ім’я<input id="pName" autocomplete="name"></label>
+    <label>ПІБ (прізвище, ім’я, по батькові)<input id="pName" autocomplete="name" placeholder="Іваненко Іван Іванович"></label>
     <label>Телефон<input id="pPhone" type="tel" autocomplete="tel" placeholder="+380"></label>
     <label>Місто<input id="pCity" autocomplete="address-level2"></label>
-    <label>Відділення Нової пошти<input id="pNp" placeholder="Наприклад, №12"></label>
+    <label>Відділення або поштомат Нової пошти<input id="pNp" placeholder="Наприклад, Відділення №1, вул. Бериславська 1"></label>
     <button class="btn" id="saveProf" type="button">Зберегти профіль</button>
     <button class="txt" id="delProf" type="button" hidden>Видалити мої дані</button>
     <p class="msg" id="pmsg"></p>
@@ -388,6 +405,7 @@ function fillProfile(){var pr=getProf()||{};$('#pName').value=pr.n||'';$('#pPhon
 function validate(f,m){
   if(!f.n||!f.p||!f.c||!f.np){m.textContent='Заповніть усі поля.';m.className='msg err';return false}
   if(f.p.replace(/\D/g,'').length<10){m.textContent='Введіть коректний номер телефону.';m.className='msg err';return false}
+  if(f.n.split(/\s+/).filter(Boolean).length<2){m.textContent='Вкажіть ПІБ повністю: прізвище та ім’я (і по батькові).';m.className='msg err';return false}
   m.className='msg';return true}
 
 /* ---------- catalog ---------- */
@@ -440,21 +458,22 @@ function viewCart(){
   if(!ids.length){b.innerHTML='<div class="empty">Кошик порожній. Додайте товари з каталогу.</div><a class="btn" href="#catalog" data-close="1">До каталогу</a>';setOpen(true);return}
   b.innerHTML=ids.map(function(id){var p=get(id);return '<div class="line"><img src="'+IMG[id]+'" alt=""><div class="t">'+esc(p.n)+'<br><small>'+(p.p?fmt(p.p*cart[id]):'ціна за запитом')+'</small></div><div class="qty"><button data-d="-1" data-id="'+id+'" aria-label="Менше">−</button><span>'+cart[id]+'</span><button data-d="1" data-id="'+id+'" aria-label="Більше">+</button></div></div>'}).join('')+
   '<div class="total"><span>Разом</span><span>'+totalTxt()+'</span></div><button class="txt" data-clear="1" type="button">Очистити кошик</button><div class="form" style="margin-top:6px">'+
-  '<label>Ім’я<input id="fName" autocomplete="name" value="'+esc(pr.n)+'"></label><label>Телефон<input id="fPhone" type="tel" autocomplete="tel" placeholder="+380" value="'+esc(pr.p)+'"></label><label>Місто<input id="fCity" autocomplete="address-level2" value="'+esc(pr.c)+'"></label><label>Відділення Нової пошти<input id="fNp" placeholder="Наприклад, №12" value="'+esc(pr.np)+'"></label>'+
+  '<label>ПІБ (прізвище, ім’я, по батькові)<input id="fName" autocomplete="name" placeholder="Іваненко Іван Іванович" value="'+esc(pr.n)+'"></label><label>Телефон<input id="fPhone" type="tel" autocomplete="tel" placeholder="+380" value="'+esc(pr.p)+'"></label>'+'<div class="fld pk"><span>Місто</span><input id="fCity" autocomplete="off" placeholder="Почніть вводити назву міста" value="'+esc(pr.c)+'"><div class="sg" id="citySg" hidden></div></div>'+'<div class="fld"><span>Відділення або поштомат Нової пошти</span><input id="fNp" autocomplete="off" placeholder="Спочатку оберіть місто" value="'+esc(pr.np)+'">'+'<div id="whPick" hidden><div class="ch2"><button type="button" data-wt="all" class="on">Усі</button><button type="button" data-wt="Branch">Відділення</button><button type="button" data-wt="Postomat">Поштомати</button></div><input id="whQ" autocomplete="off" placeholder="Пошук: номер або вулиця"><div class="whl" id="whList"></div></div><p class="npn" id="npNote" hidden></p></div>'+
   '<label class="chk"><input type="checkbox" id="fSave" checked> Запам’ятати мої дані для наступних замовлень</label></div>'+
   '<a class="btn send" id="send" href="https://t.me/'+TG+'" rel="noopener">Надіслати замовлення в Telegram</a><div id="ordbox"></div><p class="note" id="msg" style="margin-top:0">У Telegram залишиться лише натиснути «Надіслати». Текст замовлення також скопіюється на випадок, якщо чат відкриється порожнім. Ціни, вартість доставки й оплату уточнимо в чаті.</p>';
   if(!sheetOpen)setOpen(true);
-  refreshSend();
+  npReset();refreshSend();
 }
 var lastOrder='';
 function copyTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){});return}}catch(e){}try{var x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();document.execCommand('copy');document.body.removeChild(x)}catch(e){}}
 function formVals(){var v=function(id){var e=$(id);return e?e.value.trim():''};return{n:v('#fName'),p:v('#fPhone'),c:v('#fCity'),np:v('#fNp')}}
 function buildOrder(f){
   var lines=Object.keys(cart).map(function(id){var p=get(id);return '• '+p.n+' × '+cart[id]+(p.p?' — '+fmt(p.p*cart[id]):'')});
-  return 'Нове замовлення EvroEat\n'+lines.join('\n')+'\nРазом: '+totalTxt()+'\n\nІм’я: '+f.n+'\nТелефон: '+f.p+'\nМісто: '+f.c+'\nНова пошта: '+f.np}
+  return 'Нове замовлення EvroEat\n'+lines.join('\n')+'\nРазом: '+totalTxt()+'\n\nПІБ: '+f.n+'\nТелефон: '+f.p+'\nМісто: '+f.c+'\nНова пошта: '+f.np}
 function refreshSend(){var a=$('#send');if(!a)return;try{lastOrder=buildOrder(formVals());a.href='https://t.me/'+TG+'?text='+encodeURIComponent(lastOrder)}catch(e){}}
 function prepareSend(a){
   var f=formVals(),m=$('#msg');
+  if(!npDown&&f.c&&!f.np){m.textContent=npCityRef?'Оберіть відділення або поштомат зі списку.':'Оберіть місто зі списку підказок, потім відділення або поштомат.';m.className='msg err';m.style.color='#ff7a7a';return false}
   if(!validate(f,m)){m.style.color='#ff7a7a';return false}
   m.style.color='';
   if($('#fSave').checked)setProf(f);
@@ -489,6 +508,45 @@ function sendOrder(a){
       .catch(function(){clearTimeout(t);fail()});
   }catch(e){clearTimeout(t);fail()}
 }
+
+
+/* ---------- Nova Poshta picker ---------- */
+var NPB=ORDER_URL?ORDER_URL.replace(/\/+$/,''):'',npDown=!NPB,npCities=[],npWh=[],npCityRef='',npCitySref='',npType='all',npTimer=0,npTimer2=0,npSeq=0,npSeq2=0;
+function npGet(path){return fetch(NPB+path).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error('np');return j.data||[]})}
+function npMode(){var n=$('#fNp');if(!n)return;
+  var pick=$('#whPick'),note=$('#npNote');
+  if(npDown){n.readOnly=false;n.placeholder='Наприклад, Відділення №1, вул. Бериславська 1';if(pick)pick.hidden=true;
+    if(note&&NPB){note.hidden=false;note.textContent='Довідник Нової пошти зараз недоступний: введіть місто й відділення вручну.'}return}
+  n.readOnly=true;n.placeholder='Спочатку оберіть місто зі списку';if(note)note.hidden=true}
+function npReset(){npCityRef='';npCitySref='';npWh=[];npType='all';npMode()}
+function npFail(){npDown=true;var sg=$('#citySg');if(sg)sg.hidden=true;npMode()}
+function npSg(list,q){var sg=$('#citySg');if(!sg)return;
+  if(!list.length){sg.innerHTML=q?'<div class="sgn">Нічого не знайдено. Перевірте назву міста.</div>':'';sg.hidden=!q;return}
+  sg.innerHTML=list.map(function(c,i){return '<button type="button" class="sgi" data-ci="'+i+'">'+esc(c.label)+'</button>'}).join('');sg.hidden=false}
+function npRenderWh(list,msg){var l=$('#whList');if(!l)return;
+  if(!list.length){l.innerHTML='<div class="sgn">'+(msg||'Нічого не знайдено. Змініть пошук або тип.')+'</div>';return}
+  var cur=($('#fNp')||{}).value;
+  l.innerHTML=list.map(function(w,i){return '<button type="button" class="whi'+(w.label===cur?' on':'')+'" data-wi="'+i+'"><b>'+esc(w.label)+'</b>'+(w.type==='Postomat'?'<small>Поштомат</small>':'')+'</button>'}).join('')}
+function npLoadWh(){var pick=$('#whPick');if(!pick||(!npCityRef&&!npCitySref))return;pick.hidden=false;
+  var q=(($('#whQ')||{}).value||'').trim(),my=++npSeq2;
+  var l=$('#whList');if(l&&!l.children.length)l.innerHTML='<div class="sgn">Завантаження…</div>';
+  npGet('/np/warehouses?ref='+encodeURIComponent(npCityRef)+'&sref='+encodeURIComponent(npCitySref)+'&t='+npType+'&q='+encodeURIComponent(q))
+    .then(function(d){if(my!==npSeq2)return;npWh=d;npRenderWh(d)}).catch(function(){npFail()})}
+function npOpen(){var pick=$('#whPick');if(npCityRef||npCitySref){if(pick){pick.hidden=false;npLoadWh()}return}
+  var c=$('#fCity');if(c&&c.value.trim().length>=2)c.dispatchEvent(new Event('input',{bubbles:true}))}
+function npClick(t){var d=t.dataset;
+  if(d.ci!==undefined){var c=npCities[+d.ci];if(!c)return;$('#fCity').value=c.label;npCityRef=c.ref;npCitySref=c.sref;$('#citySg').hidden=true;
+    $('#fNp').value='';var q=$('#whQ');if(q)q.value='';npType='all';
+    $$('#whPick .ch2 button').forEach(function(b){b.classList.toggle('on',b.dataset.wt==='all')});
+    var l=$('#whList');if(l)l.innerHTML='';npLoadWh();refreshSend();return}
+  if(d.wt!==undefined){npType=d.wt;$$('#whPick .ch2 button').forEach(function(b){b.classList.toggle('on',b===t)});npLoadWh();return}
+  if(d.wi!==undefined){var w=npWh[+d.wi];if(!w)return;$('#fNp').value=w.label;$('#whPick').hidden=true;
+    var m=$('#msg');if(m){m.textContent='';m.className='msg'}refreshSend()}}
+document.addEventListener('input',function(e){var t=e.target;
+  if(t.id==='fCity'&&!npDown){npCityRef='';npCitySref='';var n=$('#fNp');if(n)n.value='';var pk=$('#whPick');if(pk)pk.hidden=true;
+    clearTimeout(npTimer);var q=t.value.trim();if(q.length<2){npSg([],'');return}
+    npTimer=setTimeout(function(){var my=++npSeq;npGet('/np/cities?q='+encodeURIComponent(q)).then(function(d){if(my!==npSeq)return;npCities=d;npSg(d,q)}).catch(function(){npFail()})},280)}
+  else if(t.id==='whQ'){clearTimeout(npTimer2);npTimer2=setTimeout(npLoadWh,280)}});
 
 /* ---------- stage carousel ---------- */
 var byCat=function(c){return P.filter(function(p){return p.c===c}).slice(0,8).map(function(p){return p.id})};
@@ -541,9 +599,11 @@ document.addEventListener('input',function(e){if(e.target.closest&&e.target.clos
 document.addEventListener('click',function(e){
   var a=e.target.closest('a[href^="#"]');
   if(a){var h=a.getAttribute('href').slice(1);if(PAGES.indexOf(h)>-1){e.preventDefault();if(a.dataset.close)setOpen(false);if(sheetOpen)setOpen(false);swap(h,true);return}}
+  if(e.target.id==='fNp'&&!npDown){npOpen();return}
   var s=e.target.closest('#send');if(s){if(!prepareSend(s)){e.preventDefault();return}if(ORDER_URL){e.preventDefault();sendOrder(s)}return}
   var t=e.target.closest('button');if(!t)return;var d=t.dataset;
-  if(d.a){var pc=t.closest('.pc');addCart(d.a,pc&&$('img',pc))}
+  if(d.wt!==undefined||d.wi!==undefined||d.ci!==undefined)npClick(t);
+  else if(d.a){var pc=t.closest('.pc');addCart(d.a,pc&&$('img',pc))}
   else if(d.s){var id=d.id;cart[id]=Math.max(0,(cart[id]||0)+ +d.s);if(!cart[id])delete cart[id];save();updAct(id)}
   else if(d.d){cart[d.id]+=+d.d;if(cart[d.id]<=0)delete cart[d.id];save();updAct(d.id);viewCart()}
   else if(d.clear){for(var k in cart)delete cart[k];save();P.forEach(function(p){updAct(p.id)});viewCart()}
